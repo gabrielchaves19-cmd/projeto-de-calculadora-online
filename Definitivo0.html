@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        
+    </head>
+    <body>
+        
+    </body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Financeiro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            transition: background-color 0.5s ease;
+        }
+        .tab-button {
+            color: #8b949e;
+            transition: color 0.2s, background-color 0.2s;
+        }
+        .tab-button.active {
+            color: #e6edf3;
+            background-color: #161b22;
+            border-bottom-color: #58a6ff;
+        }
+        .loading-text::after {
+            content: '.';
+            animation: loading-dots 1s linear infinite;
+        }
+        @keyframes loading-dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #58a6ff;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(0,0,0,0.5);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #58a6ff;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="max-w-7xl mx-auto w-full">
+        <div class="bg-slate-800 p-8 md:p-12 rounded-3xl shadow-2xl border border-slate-700">
+            <!-- Título e Introdução -->
+            <div class="mb-10 text-left">
+                <h1 class="text-4xl sm:text-5xl font-extrabold mb-4 text-sky-400">Simulador Financeiro</h1>
+                <p class="text-lg text-gray-400 leading-relaxed max-w-2xl">
+                    Bem-vindo a uma ferramenta de apoio estratégico à decisão. Este site foi concebido para simular e comparar duas propostas distintas de investimento, auxiliando-o a analisar qual delas pode ser a mais vantajosa a longo prazo. O ato de poupar e investir é a base para a construção de um futuro sólido, e a nossa proposta é fornecer-lhe clareza para essa jornada. Analise, compare e tome decisões informadas para a sua prosperidade. O uso desta ferramenta é o primeiro passo para responder à pergunta: **E aí, faz ou não faz?**
+                </p>
+            </div>
+            
+            <!-- Abas de navegação -->
+            <div class="flex flex-wrap justify-start mb-8 border-b-2 border-slate-700">
+                <button class="tab-button active px-4 sm:px-6 py-3 text-sm sm:text-base font-semibold rounded-t-lg border-b-4 border-transparent" data-tab="simulador">Calculadora</button>
+                <button class="tab-button px-4 sm:px-6 py-3 text-sm sm:text-base font-semibold rounded-t-lg border-b-4 border-transparent" data-tab="cambio">Câmbio</button>
+                <button class="tab-button px-4 sm:px-6 py-3 text-sm sm:text-base font-semibold rounded-t-lg border-b-4 border-transparent" data-tab="renda-variavel">Renda Variável</button>
+                <button class="tab-button px-4 sm:px-6 py-3 text-sm sm:text-base font-semibold rounded-t-lg border-b-4 border-transparent" data-tab="criptoativos">Criptoativos</button>
+                <button class="tab-button px-4 sm:px-6 py-3 text-sm sm:text-base font-semibold rounded-t-lg border-b-4 border-transparent" data-tab="renda-fixa">Renda Fixa</button>
+                <button class="tab-button px-4 sm:px-6 py-3 text-sm sm:text-base font-semibold rounded-t-lg border-b-4 border-transparent" data-tab="contato">Entre em Contato</button>
+            </div>
+
+            <!-- Conteúdo das Abas -->
+            
+            <!-- Aba de Calculadora -->
+            <div id="simulador" class="tab-content">
+                <p class="text-center text-gray-400 mb-10 text-lg">
+                    Calcule e compare o potencial de crescimento de dois investimentos distintos. O resultado é uma projeção e não leva em conta fatores como impostos e inflação.
+                </p>
+                <div class="flex flex-col lg:flex-row gap-8 items-center justify-center">
+
+                    <!-- Cartão de Investimento 1 -->
+                    <div class="bg-slate-700 p-8 rounded-2xl shadow-xl w-full max-w-lg transition-transform transform hover:scale-105">
+                        <h3 class="text-2xl font-bold mb-6 text-center text-teal-300">Proposta de Investimento A</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label for="initialValue1" class="block text-sm font-medium text-gray-300">Valor Inicial (R$): <span id="initialValueDisplay1">1.000</span></label>
+                                <input type="range" id="initialValue1" min="100" max="100000" step="100" value="1000" class="mt-1 block w-full">
+                            </div>
+                            <div>
+                                <label for="monthlyAporte1" class="block text-sm font-medium text-gray-300">Aporte Mensal (R$): <span id="monthlyAporteDisplay1">0</span></label>
+                                <input type="range" id="monthlyAporte1" min="0" max="5000" step="50" value="0" class="mt-1 block w-full">
+                            </div>
+                            <div>
+                                <label for="rate1" class="block text-sm font-medium text-gray-300">Taxa Anual (%): <span id="rateDisplay1">10</span></label>
+                                <input type="range" id="rate1" min="0" max="30" step="0.1" value="10" class="mt-1 block w-full">
+                            </div>
+                            <div>
+                                <label for="time1" class="block text-sm font-medium text-gray-300">Tempo (Anos): <span id="timeDisplay1">5</span></label>
+                                <input type="range" id="time1" min="1" max="50" step="1" value="5" class="mt-1 block w-full">
+                            </div>
+                        </div>
+                        
+                        <button id="calculateBtn1" class="mt-8 w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition duration-300 shadow-lg">Calcular</button>
+                        
+                        <div class="mt-8 text-center bg-slate-900 p-4 rounded-xl border border-dashed border-slate-600">
+                            <p class="text-lg font-semibold text-gray-400">Valor Projetado:</p>
+                            <p id="result1" class="text-3xl font-extrabold text-emerald-400 mt-2">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <!-- Cartão de Investimento 2 -->
+                    <div class="bg-slate-700 p-8 rounded-2xl shadow-xl w-full max-w-lg transition-transform transform hover:scale-105">
+                        <h3 class="text-2xl font-bold mb-6 text-center text-orange-300">Proposta de Investimento B</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label for="initialValue2" class="block text-sm font-medium text-gray-300">Valor Inicial (R$): <span id="initialValueDisplay2">1.000</span></label>
+                                <input type="range" id="initialValue2" min="100" max="100000" step="100" value="1000" class="mt-1 block w-full">
+                            </div>
+                            <div>
+                                <label for="monthlyAporte2" class="block text-sm font-medium text-gray-300">Aporte Mensal (R$): <span id="monthlyAporteDisplay2">0</span></label>
+                                <input type="range" id="monthlyAporte2" min="0" max="5000" step="50" value="0" class="mt-1 block w-full">
+                            </div>
+                            <div>
+                                <label for="rate2" class="block text-sm font-medium text-gray-300">Taxa Anual (%): <span id="rateDisplay2">10</span></label>
+                                <input type="range" id="rate2" min="0" max="30" step="0.1" value="10" class="mt-1 block w-full">
+                            </div>
+                            <div>
+                                <label for="time2" class="block text-sm font-medium text-gray-300">Tempo (Anos): <span id="timeDisplay2">5</span></label>
+                                <input type="range" id="time2" min="1" max="50" step="1" value="5" class="mt-1 block w-full">
+                            </div>
+                        </div>
+                        
+                        <button id="calculateBtn2" class="mt-8 w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition duration-300 shadow-lg">Calcular</button>
+                        
+                        <div class="mt-8 text-center bg-slate-900 p-4 rounded-xl border border-dashed border-slate-600">
+                            <p class="text-lg font-semibold text-gray-400">Valor Projetado:</p>
+                            <p id="result2" class="text-3xl font-extrabold text-orange-400 mt-2">R$ 0,00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparativo e Mensagem de Resultado -->
+                <div id="comparisonMessage" class="mt-12 text-center text-2xl font-semibold min-h-12 flex items-center justify-center"></div>
+            </div>
+
+            <!-- Aba de Câmbio -->
+            <div id="cambio" class="tab-content hidden">
+                <p class="text-center text-gray-400 mb-8 text-lg">
+                    Acompanhe as cotações de câmbio das principais moedas globais. Os dados abaixo são uma simulação de tempo real para fins ilustrativos, pois a atualização contínua exige um sistema de conexão direta ao mercado financeiro.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-slate-700 p-6 rounded-2xl shadow-xl">
+                        <h3 class="text-2xl font-bold mb-4 text-center text-teal-300">Câmbio</h3>
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="border-b border-slate-600">
+                                    <th class="px-4 py-2 text-gray-400">Par</th>
+                                    <th class="px-4 py-2 text-gray-400">Cotação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="forex-table-body">
+                                <tr class="border-b border-slate-600">
+                                    <td class="px-4 py-2">USD/BRL</td>
+                                    <td class="px-4 py-2"><span id="usd-brl">5.15</span> <span id="usd-brl-arrow"></span></td>
+                                </tr>
+                                <tr class="border-b border-slate-600">
+                                    <td class="px-4 py-2">EUR/BRL</td>
+                                    <td class="px-4 py-2"><span id="eur-brl">5.55</span> <span id="eur-brl-arrow"></span></td>
+                                </tr>
+                                <tr class="border-b border-slate-600">
+                                    <td class="px-4 py-2">GBP/BRL</td>
+                                    <td class="px-4 py-2"><span id="gbp-brl">6.45</span> <span id="gbp-brl-arrow"></span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <p class="text-center text-gray-400">
+                            O mercado de câmbio é o maior e mais líquido do mundo. Suas flutuações impactam desde o preço de produtos importados até o valor de empresas globais.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aba de Renda Variável -->
+            <div id="renda-variavel" class="tab-content hidden">
+                <p class="text-center text-gray-400 mb-8 text-lg">
+                    Acompanhe a simulação das cotações de ações nacionais, que representam a menor parte de uma empresa. Ao comprá-las, você se torna sócio e pode lucrar com a valorização. Para informações em tempo real e detalhadas, visite o <a href="https://www.b3.com.br/pt_br/" target="_blank" class="text-sky-400 hover:text-sky-500 underline">site oficial da B3</a>.
+                </p>
+                <div class="bg-slate-700 p-6 rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold mb-4 text-center text-orange-300">Ações</h3>
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-slate-600">
+                                <th class="px-4 py-2 text-gray-400">Ativo</th>
+                                <th class="px-4 py-2 text-gray-400">Cotação (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stocks-table-body">
+                            <tr class="border-b border-slate-600">
+                                <td class="px-4 py-2">PETR4</td>
+                                <td class="px-4 py-2"><span id="petr4">35.50</span> <span id="petr4-arrow"></span></td>
+                            </tr>
+                            <tr class="border-b border-slate-600">
+                                <td class="px-4 py-2">VALE3</td>
+                                <td class="px-4 py-2"><span id="vale3">65.20</span> <span id="vale3-arrow"></span></td>
+                            </tr>
+                            <tr class="border-b border-slate-600">
+                                <td class="px-4 py-2">ITUB4</td>
+                                <td class="px-4 py-2"><span id="itub4">29.80</span> <span id="itub4-arrow"></span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Aba de Criptoativos -->
+            <div id="criptoativos" class="tab-content hidden">
+                <p class="text-center text-gray-400 mb-8 text-lg">
+                    Acompanhe a simulação das cotações dos principais criptoativos do mercado. A volatilidade é uma característica intrínseca a este segmento de investimentos.
+                </p>
+                <div class="bg-slate-700 p-6 rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold mb-4 text-center text-purple-300">Criptoativos</h3>
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-slate-600">
+                                <th class="px-4 py-2 text-gray-400">Ativo</th>
+                                <th class="px-4 py-2 text-gray-400">Cotação (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="crypto-table-body">
+                            <tr class="border-b border-slate-600">
+                                <td class="px-4 py-2">BTC</td>
+                                <td class="px-4 py-2"><span id="btc">65000</span> <span id="btc-arrow"></span></td>
+                            </tr>
+                            <tr class="border-b border-slate-600">
+                                <td class="px-4 py-2">ETH</td>
+                                <td class="px-4 py-2"><span id="eth">4200</span> <span id="eth-arrow"></span></td>
+                            </tr>
+                            <tr class="border-b border-slate-600">
+                                <td class="px-4 py-2">SOL</td>
+                                <td class="px-4 py-2"><span id="sol">180</span> <span id="sol-arrow"></span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Aba de Renda Fixa -->
+            <div id="renda-fixa" class="tab-content hidden">
+                <p class="text-center text-gray-400 mb-8 text-lg">
+                    Renda fixa é uma modalidade de investimento onde as regras de remuneração são conhecidas no momento da aplicação. Os dados abaixo são valores de referência e não representam cotações em tempo real. Consulte um profissional para obter informações atualizadas.
+                </p>
+                <div class="bg-slate-700 p-6 rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold mb-4 text-center text-indigo-300">Tesouro Direto</h3>
+                    <p class="text-center text-gray-400 mb-4">
+                        Títulos de dívida pública do governo federal, considerados um dos investimentos mais seguros do Brasil.
+                    </p>
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-slate-600">
+                                <th class="px-4 py-2 text-gray-400">Ativo</th>
+                                <th class="px-4 py-2 text-gray-400">Taxa Anual (%)</th>
+                                <th class="px-4 py-2 text-gray-400">Vencimento</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-slate-600">
+                                <td class="px-4 py-2">Tesouro Selic 2029</td>
+                                <td class="px-4 py-2">10.50%</td>
+                                <td class="px-4 py-2">01/03/2029</td>
+                            </tr>
+                            <tr class="border-b border-slate-600">
+                                <td class="px-4 py-2">Tesouro IPCA+ 2035</td>
+                                <td class="px-4 py-2">5.80% + IPCA</td>
+                                <td class="px-4 py-2">15/05/2035</td>
+                            </tr>
+                            <tr class="border-b border-slate-600">
+                                <td class="px-4 py-2">Tesouro Prefixado 2031</td>
+                                <td class="px-4 py-2">11.20%</td>
+                                <td class="px-4 py-2">01/01/2031</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Aba de Contato -->
+            <div id="contato" class="tab-content hidden">
+                <div class="text-center text-gray-400">
+                    <h3 class="text-3xl font-bold mb-4 text-sky-400">Entre em Contato</h3>
+                    <p class="mb-6 max-w-2xl mx-auto">
+                        Se você busca um auxílio mais aprofundado para suas decisões financeiras, estou à disposição para ajudar. Sou formado em pesquisa científica, mas não atuo na área. Meu objetivo é aplicar o conhecimento adquirido para auxiliar terceiros em questões de investimento.
+                    </p>
+                    <div class="bg-slate-700 p-6 rounded-2xl inline-block text-left shadow-xl">
+                        <ul class="space-y-4">
+                            <li><strong class="text-white">Email:</strong> <a href="mailto:gabriel.chavesmoraes@outlook.com" class="text-sky-300 hover:underline">gabriel.chavesmoraes@outlook.com</a></li>
+                            <li><strong class="text-white">Instagram:</strong> <a href="https://www.instagram.com/gabrielchaves19" target="_blank" class="text-sky-300 hover:underline">@gabrielchaves19</a></li>
+                            <li><strong class="text-white">WhatsApp:</strong> <a href="https://wa.me/5511966270258" target="_blank" class="text-sky-300 hover:underline">+55 11 96627-0258</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="text-center text-gray-500 mt-8 text-sm">
+            <p>Feito por G.Chaves</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Lógica para alternar entre as abas
+        const tabs = document.querySelectorAll('.tab-button');
+        const contents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.add('hidden'));
+
+                const targetTab = tab.getAttribute('data-tab');
+                document.getElementById(targetTab).classList.remove('hidden');
+                tab.classList.add('active');
+            });
+        });
+
+        // Lógica para sincronizar sliders com os displays de valor
+        function setupSlider(sliderId, displayId) {
+            const slider = document.getElementById(sliderId);
+            const display = document.getElementById(displayId);
+            slider.addEventListener('input', () => {
+                display.textContent = slider.value;
+            });
+        }
+        setupSlider('initialValue1', 'initialValueDisplay1');
+        setupSlider('monthlyAporte1', 'monthlyAporteDisplay1');
+        setupSlider('rate1', 'rateDisplay1');
+        setupSlider('time1', 'timeDisplay1');
+        setupSlider('initialValue2', 'initialValueDisplay2');
+        setupSlider('monthlyAporte2', 'monthlyAporteDisplay2');
+        setupSlider('rate2', 'rateDisplay2');
+        setupSlider('time2', 'timeDisplay2');
+
+        // Lógica do Simulador de Investimentos
+        function calculateCompoundInterest(initialValue, monthlyAporte, rate, time) {
+            let totalValue = initialValue;
+            const monthlyRate = (rate / 100) / 12;
+
+            for (let i = 0; i < time * 12; i++) {
+                totalValue = totalValue * (1 + monthlyRate) + monthlyAporte;
+            }
+            return totalValue;
+        }
+
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        const calculateBtn1 = document.getElementById('calculateBtn1');
+        const result1 = document.getElementById('result1');
+        const calculateBtn2 = document.getElementById('calculateBtn2');
+        const result2 = document.getElementById('result2');
+        const comparisonMessage = document.getElementById('comparisonMessage');
+
+        calculateBtn1.addEventListener('click', () => {
+            const initial = parseFloat(document.getElementById('initialValue1').value);
+            const aporte = parseFloat(document.getElementById('monthlyAporte1').value);
+            const rate = parseFloat(document.getElementById('rate1').value);
+            const time = parseFloat(document.getElementById('time1').value);
+
+            if (initial > 0 && rate >= 0 && time > 0) {
+                const finalResult = calculateCompoundInterest(initial, aporte, rate, time);
+                result1.textContent = formatCurrency(finalResult);
+                compareResults();
+            } else {
+                result1.textContent = 'Valores inválidos!';
+            }
+        });
+
+        calculateBtn2.addEventListener('click', () => {
+            const initial = parseFloat(document.getElementById('initialValue2').value);
+            const aporte = parseFloat(document.getElementById('monthlyAporte2').value);
+            const rate = parseFloat(document.getElementById('rate2').value);
+            const time = parseFloat(document.getElementById('time2').value);
+
+            if (initial > 0 && rate >= 0 && time > 0) {
+                const finalResult = calculateCompoundInterest(initial, aporte, rate, time);
+                result2.textContent = formatCurrency(finalResult);
+                compareResults();
+            } else {
+                result2.textContent = 'Valores inválidos!';
+            }
+        });
+
+        function compareResults() {
+            const finalResult1 = parseFloat(result1.textContent.replace('R$', '').replace('.', '').replace(',', '.'));
+            const finalResult2 = parseFloat(result2.textContent.replace('R$', '').replace('.', '').replace(',', '.'));
+
+            if (isNaN(finalResult1) || isNaN(finalResult2)) {
+                comparisonMessage.textContent = '';
+                return;
+            }
+
+            comparisonMessage.classList.remove('text-teal-400', 'text-orange-400', 'text-gray-400');
+
+            if (finalResult1 > finalResult2) {
+                comparisonMessage.textContent = 'A Proposta A é mais vantajosa.';
+                comparisonMessage.classList.add('text-teal-400');
+            } else if (finalResult2 > finalResult1) {
+                comparisonMessage.textContent = 'A Proposta B é mais vantajosa.';
+                comparisonMessage.classList.add('text-orange-400');
+            } else {
+                comparisonMessage.textContent = 'As duas propostas têm o mesmo retorno.';
+                comparisonMessage.classList.add('text-gray-400');
+            }
+        }
+
+        // Lógica para simular cotações em tempo real
+        function getRandomVariation(value, maxChange) {
+            const change = (Math.random() - 0.5) * 2 * maxChange;
+            return (value + change);
+        }
+
+        function updateQuote(id, maxChange) {
+            const element = document.getElementById(id);
+            const arrowElement = document.getElementById(id + '-arrow');
+            const currentValue = parseFloat(element.textContent.replace(',', ''));
+            const newValue = getRandomVariation(currentValue, maxChange);
+            
+            if (newValue > currentValue) {
+                arrowElement.innerHTML = '&#9650;'; // Triângulo para cima
+                arrowElement.style.color = '#34d399'; // Verde
+            } else {
+                arrowElement.innerHTML = '&#9660;'; // Triângulo para baixo
+                arrowElement.style.color = '#ef4444'; // Vermelho
+            }
+
+            if (id === 'btc' || id === 'eth' || id === 'sol') {
+                element.textContent = newValue.toFixed(0);
+            } else {
+                element.textContent = newValue.toFixed(2).replace('.', ',');
+            }
+        }
+
+        function updateSimulatedQuotes() {
+            updateQuote('usd-brl', 0.05);
+            updateQuote('eur-brl', 0.05);
+            updateQuote('gbp-brl', 0.05);
+            updateQuote('petr4', 0.15);
+            updateQuote('vale3', 0.25);
+            updateQuote('itub4', 0.10);
+            updateQuote('btc', 100);
+            updateQuote('eth', 50);
+            updateQuote('sol', 5);
+        }
+
+        setInterval(updateSimulatedQuotes, 3000);
+    </script>
+</body>
+</html>
